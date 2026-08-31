@@ -43,7 +43,7 @@ Readers open the site to today's issue. A left feature menu opens dedicated APOD
 ## Brand Commitments
 
 - Product name: Copernicus.
-- Visual world: The Ephemeris Ledger (seed `c922ac22`, chosen pick).
+- Visual world: The Ephemeris Ledger (seed `c922ac22`, chosen pick), rendered with the shared Inter minimal stack used across Noru and Charlie web projects.
 - No landing-page marketing, hero slogans, or decorative AI-dashboard chrome.
 
 ## Evidence on Hand

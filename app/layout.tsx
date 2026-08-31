@@ -1,25 +1,11 @@
 ﻿import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const sourceSans = localFont({
-  variable: "--font-sans",
+const inter = Inter({
+  subsets: ["latin"],
   display: "swap",
-  src: [
-    { path: "../public/source-sans-400.ttf", weight: "400" },
-    { path: "../public/source-sans-600.ttf", weight: "600" },
-    { path: "../public/source-sans-700.ttf", weight: "700" },
-  ],
-});
-
-const sourceSerif = localFont({
-  variable: "--font-serif",
-  display: "swap",
-  src: [
-    { path: "../public/source-serif-400.ttf", weight: "400" },
-    { path: "../public/source-serif-600.ttf", weight: "600" },
-    { path: "../public/source-serif-700.ttf", weight: "700" },
-  ],
+  variable: "--font-inter",
 });
 
 const description =
@@ -91,7 +77,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#FDFDFC" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={`${sourceSans.variable} ${sourceSerif.variable}`}>
+      <body className={`${inter.variable} antialiased`}>
         <a href="#main-content" className="skip-to-content">
           Skip to content
         </a>

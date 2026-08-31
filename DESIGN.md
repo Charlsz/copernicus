@@ -1,12 +1,12 @@
 ---
 name: Copernicus
-description: A daily NASA feed on near-white paper with black ink and a sticky feature rail.
+description: A daily NASA feed on near-white paper with black ink, Inter typography, and a sticky feature rail.
 colors:
   paper: "#FDFDFC"
   ink: "#111111"
-  muted: "rgba(17, 17, 17, 0.64)"
-  faint: "rgba(17, 17, 17, 0.08)"
-  rule: "rgba(17, 17, 17, 0.16)"
+  muted: "#9c9c9b"
+  faint: "rgba(17, 17, 17, 0.06)"
+  rule: "rgba(17, 17, 17, 0.12)"
   focus: "#2458c6"
   mediaStage: "#050505"
   modalBackdrop: "rgba(0, 0, 0, 0.78)"
@@ -16,37 +16,38 @@ colors:
   flairCoral: "#FF9BB3"
 typography:
   display:
-    fontFamily: "Source Serif 4, Georgia, serif"
-    fontSize: "1.35rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "normal"
+    fontFamily: "Inter"
+    fontSize: "14px"
+    fontWeight: 500
+    lineHeight: 1.43
+    letterSpacing: "-0.01em"
   headline:
-    fontFamily: "Source Serif 4, Georgia, serif"
-    fontSize: "clamp(1.6rem, 4vw, 2.4rem)"
-    fontWeight: 700
-    lineHeight: 1.12
+    fontFamily: "Inter"
+    fontSize: "clamp(1.15rem, 3vw, 1.5rem)"
+    fontWeight: 500
+    lineHeight: 1.2
     letterSpacing: "-0.02em"
   title:
-    fontFamily: "Source Serif 4, Georgia, serif"
-    fontSize: "1.15rem"
-    fontWeight: 700
-    lineHeight: 1.2
+    fontFamily: "Inter"
+    fontSize: "14px"
+    fontWeight: 500
+    lineHeight: 1.43
     letterSpacing: "-0.01em"
   body:
-    fontFamily: "Source Sans 3, Segoe UI, sans-serif"
-    fontSize: "0.95rem"
-    fontWeight: 400
-    lineHeight: 1.6
+    fontFamily: "Inter"
+    fontSize: "14px"
+    fontWeight: 460
+    lineHeight: 1.43
     letterSpacing: "normal"
   label:
-    fontFamily: "Source Sans 3, Segoe UI, sans-serif"
-    fontSize: "0.72rem"
-    fontWeight: 700
-    lineHeight: 1.45
-    letterSpacing: "0.04em"
+    fontFamily: "Inter"
+    fontSize: "14px"
+    fontWeight: 460
+    lineHeight: 1.43
+    letterSpacing: "normal"
 rounded:
   none: "0"
+  media: "8px"
   pill: "999px"
   circle: "50%"
 spacing:
@@ -107,13 +108,13 @@ components:
 
 **Creative North Star: "The Ephemeris Ledger"**
 
-Copernicus ships as a direct daily NASA feed: near-white paper, black ink, Source Serif / Source Sans, and ruled sections instead of a marketing landing page or dashboard shell. The Ephemeris Ledger world remains the product commitment, but the finished interface reads as a Twitter-like feature rail beside a central newspaper column—quiet, exact, and still.
+Copernicus ships as a direct daily NASA feed: near-white paper, black ink, Inter, and ruled sections instead of a marketing landing page or dashboard shell. The Ephemeris Ledger world remains the product commitment, but the finished interface reads as a Twitter-like feature rail beside a central newspaper column—quiet, exact, and still.
 
 Imagery and measurements share equal authority. A sticky left rail (bottom bar on small screens) jumps to APOD, Near Earth, Exoplanets, and Image Library. The feed opens with a sticky local date and 24-hour time, then a full-width astronomy picture, plain-language near-Earth facts, five exoplanet rows, and five image briefs. Structure comes from alpha ink rules and typography; motion and color are reserved for the orbit icon and APOD download interaction.
 
 **Key Characteristics:**
 - Near-white paper (`#FDFDFC`) and black ink (`#111111`) with muted/rule/faint alpha roles
-- Source Serif 4 for brand and editorial titles; Source Sans 3 for reading, metadata, and navigation labels
+- Inter for all reading, navigation, metadata, and titles, aligned with charlsz.tech and naisu
 - X-style sticky left feature rail with named camera, orbit, Earth, and gallery icons; a quiet donation rail on wide screens; mobile bottom navigation with a home control
 - Central ruled feed with sticky local date / 24-hour time header
 - Full-width APOD plate, plain-language Near Earth facts, five exoplanet rows, five image briefs
@@ -145,21 +146,19 @@ The palette is ink on paper. Hue is reserved for keyboard focus; every other rol
 
 ## Typography
 
-**Display Font:** Source Serif 4 (with Georgia, serif)
-**Body Font:** Source Sans 3 (with Segoe UI, sans-serif)
-**Label Font:** Source Sans 3
+**Primary Font:** Inter (via next/font/google)
 
-**Character:** The serif carries publication authority in compact sizes; the sans keeps navigation, provenance, and explanation lucid. The pairing reads as a current scientific daily, not a vintage pastiche.
+**Character:** One quiet sans family across the product, matching the Charlie/Noru web stack. Weight 460 for body copy, 500 for titles and navigation emphasis, 600 for figures. Tight editorial tracking on larger lines only.
 
 ### Hierarchy
-- **Display** (700, `1.35rem`): Reserved for editorial display text.
-- **Headline** (700, `clamp(1.6rem, 4vw, 2.4rem)`, 1.12 line-height, -0.02em tracking): APOD story title; large fact values use a related serif measure (`clamp(1.65rem, 4vw, 2.25rem)`, tabular numerals).
-- **Title** (700, `1.15rem`–`1.3rem`, -0.01em tracking): Feed and archive headers, feature section titles, and record names at `1rem`.
-- **Body** (400, `0.9rem`–`0.95rem`, 1.5–1.6 line-height): Explanations, fact call-outs, image descriptions, and colophon.
-- **Label** (600–700, `0.68rem`–`0.82rem`, 0.04em tracking when uppercase): Feature-rail labels, uppercase source stamps, local time, and meta lines.
+- **Display** (500, `14px`): Reserved for editorial display text.
+- **Headline** (500, `clamp(1.15rem, 3vw, 1.5rem)`, 1.2 line-height, -0.02em tracking): APOD story title; large fact values use tabular numerals at the same scale.
+- **Title** (500, `14px`, -0.01em tracking): Feed and archive headers, feature section titles, and record names.
+- **Body** (460, `14px`, 1.43 line-height): Explanations, fact call-outs, image descriptions, and colophon.
+- **Label** (460, `14px`): Feature-rail labels, source stamps, local time, and meta lines.
 
 ### Named Rules
-**The Serif Authority Rule.** Serif type names the brand, feed header, section titles, story titles, and quantitative figures; sans serif carries navigation, provenance, and explanation.
+**The Single-Type Rule.** Inter carries every surface. Hierarchy comes from weight and spacing, not a second family.
 
 **The Tabular Evidence Rule.** Local time and quantitative figures use tabular numerals so columns and clocks stay stable.
 
@@ -193,12 +192,12 @@ The system is fully flat. There are no shadows, gradients, glows, translucent pa
 
 ## Shapes
 
-Content geometry is square (`0` radius): plates, thumbs, section bands, and rows use straight edges. The feature rail is the exception that defines the chrome: pill-shaped nav items (`999px`) on desktop; the crescent brand mark is unframed and mobile bottom items are square. Media crops are rectangular—APOD at `16 / 10` full width, image briefs at `7rem × 5.25rem` (`5.5rem × 4.25rem` on small phones). Plates and thumbs are borderless; structure comes from surrounding rules, not framed boxes.
+Content rows and section bands stay square. Media plates, thumbs, and archive illustrations use `8px` radius, matching the portfolio media treatment. The feature rail is the exception that defines the chrome: pill-shaped nav items (`999px`) on desktop; the crescent brand mark is unframed and mobile bottom items are square. Media crops are rectangular—APOD at `16 / 10` full width, image briefs at `7rem × 5.25rem` (`5.5rem × 4.25rem` on small phones). Plates and thumbs are borderless; structure comes from surrounding rules, not framed boxes.
 
 ### Named Rules
 **The Rail Softness Rule.** Soft geometry (pill anchors) belongs only to the desktop feature rail. The crescent mark is unframed; the feed stays square and ruled.
 
-**The Borderless Plate Rule.** Full-width APOD and image thumbs sit without decorative frames; do not wrap evidence in cards or ink picture borders.
+**The Soft Media Rule.** APOD plates, image thumbs, and archive illustrations use an `8px` radius without card frames or ink picture borders.
 
 ## Components
 
@@ -206,32 +205,33 @@ Content geometry is square (`0` radius): plates, thumbs, section bands, and rows
 - **Character:** X-style sticky left navigation, not a masthead or app drawer.
 - **Brand:** Theme-aware Copernicus crescent mark linking to `/`.
 - **Items:** Five feature routes plus a mobile-only Home route. APOD uses the Flaticon camera, Near Earth uses orbit-dot motion, Exoplanets uses the Flaticon Earth, Image Library uses the Flaticon gallery, and Canvas uses a line-art frame.
-- **Selected state:** The current route uses bold type and a Faint Ink wash.
-- **Hover:** Faint Ink wash; no lift or color shift.
+- **Default state:** Muted gray labels.
+- **Selected state:** Ink text with a faint wash.
+- **Hover:** Ink text; faint wash optional.
 - **Responsive:** Icon-only mid widths; fixed bottom bar with visible labels below `48rem`.
 
 ### Feed header
 - **Character:** Sticky issue strip for the reading column.
-- **Structure:** Serif “What’s new today” (or the current archive title) baseline-aligned with muted local date and 24-hour time (`hourCycle: h23`), paper background, bottom Rule Ink.
+- **Structure:** Inter “What’s new today” (or the current archive title) baseline-aligned with muted local date and 24-hour time (`hourCycle: h23`), paper background, bottom Rule Ink.
 - **Behavior:** Updates on the client about every 30 seconds; placeholder reads “Local date and time” before hydration.
 
 ### Section heading
-- **Structure:** Serif feature title and muted uppercase source stamp share a baseline above a Rule Ink divider.
+- **Structure:** Inter feature title and muted source stamp share a baseline above a Rule Ink divider.
 - **Language:** Direct section names (`Astronomy picture of the day`, `Near Earth today`, `Five recent discoveries`, `Five latest image briefs`) with source attribution (`NASA APOD`, `NASA NEO`, `NASA Exoplanet Archive`, `NASA Image Library`).
 
 ### APOD story
 - **Character:** Full-width lead evidence, not an inset card.
 - **Media:** Borderless `16 / 10` plate (image or iframe); paper loading field.
-- **Copy:** Large serif title, muted date/credit meta, muted explanation—no deck above the title.
+- **Copy:** Inter title at modest scale, muted date/credit meta, muted explanation—no deck above the title.
 
 ### Near Earth fact rows
 - **Character:** Plain-language measurement register in ruled rows.
-- **Structure:** Large serif tabular figure beside a serif heading and muted explanation; three rows for count, hazardous flag, and closest approach.
+- **Structure:** Large tabular Inter figure beside a medium-weight heading and muted explanation; three rows for count, hazardous flag, and closest approach.
 - **Color:** Figures use Press Ink, never a separate measure accent.
 
 ### Exoplanet rows
 - **Character:** Five discovery records in a ruled list.
-- **Structure:** Serif name, muted host/method/year meta, right-aligned sans figure (radius × Earth and light-years when available).
+- **Structure:** Inter name, muted host/method/year meta, right-aligned figure (radius × Earth and light-years when available).
 
 ### Archive object illustrations
 - **Character:** Data-mapped ephemeris diagrams for Near Earth and Exoplanet archive records, not decorative sci-fi chrome.
@@ -242,7 +242,7 @@ Content geometry is square (`0` radius): plates, thumbs, section bands, and rows
 
 ### Image brief rows
 - **Character:** Five latest library releases as compact ruled briefs.
-- **Structure:** Rectangular thumb, serif title, and muted date.
+- **Structure:** Rounded thumb, Inter title, and muted date.
 
 ### Image Library
 - **Grid:** A globally date-sorted masonry stream, newest first, that requests the next 20 records before the reader reaches the end.
@@ -262,8 +262,8 @@ Content geometry is square (`0` radius): plates, thumbs, section bands, and rows
 
 ### Do:
 - **Do** keep Cool Paper (`#FDFDFC`) as the continuous field and Press Ink (`#111111`) as the only editorial ink.
-- **Do** express secondary hierarchy with muted (`0.64`), rule (`0.16`), and faint (`0.08`) alpha roles of ink.
-- **Do** pair Source Serif 4 editorial titles with Source Sans 3 reading and navigation.
+- **Do** express secondary hierarchy with gray (`#9C9C9B`) for secondary text, with faint and rule ink alphas for structure.
+- **Do** keep Inter as the only UI typeface, with 14px / 20px as the base rhythm.
 - **Do** use the sticky left feature rail (bottom bar on small screens) for dedicated archive routes; use the Copernicus mark for home.
 - **Do** lead the feed with sticky local date/24-hour time, then full-width APOD, Near Earth facts, five exoplanets, and five image briefs.
 - **Do** attach plain-language call-outs to Near Earth figures and keep provenance on every section and media item.
