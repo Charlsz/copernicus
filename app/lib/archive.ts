@@ -35,6 +35,7 @@ export type PlanetRecord = {
   host: string;
   discoveryYear: number;
   discoveryDate: string | null;
+  releaseDate: string | null;
   discoveryMethod: string | null;
   discoveryUrl: string | null;
   discoveryLabel: string | null;
@@ -297,69 +298,81 @@ function parseDiscoveryReference(value: unknown): {
   return { url, label };
 }
 
+function releaseMonth(value = isoDate(new Date())) {
+  return value.slice(0, 7);
+}
+
+function shiftReleaseMonth(month: string, delta: number) {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const date = new Date(Date.UTC(year, monthNumber - 1 + delta, 1));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+function mapPlanetRow(row: Record<string, unknown>): PlanetRecord {
+  const discovery = parseDiscoveryReference(row.disc_refname);
+  return {
+    name: String(row.pl_name ?? "Unnamed planet"),
+    host: String(row.hostname ?? "Unknown host"),
+    discoveryYear: Number(row.disc_year) || 0,
+    discoveryDate: row.disc_pubdate
+      ? String(row.disc_pubdate).slice(0, 10)
+      : null,
+    releaseDate: row.releasedate ? String(row.releasedate).slice(0, 10) : null,
+    discoveryMethod: row.discoverymethod
+      ? String(row.discoverymethod)
+      : null,
+    discoveryUrl: discovery.url,
+    discoveryLabel: discovery.label,
+    radiusEarth: typeof row.pl_rade === "number" ? row.pl_rade : null,
+    massEarth: typeof row.pl_bmasse === "number" ? row.pl_bmasse : null,
+    temperatureK: typeof row.pl_eqt === "number" ? row.pl_eqt : null,
+    distancePc: typeof row.sy_dist === "number" ? row.sy_dist : null,
+    orbitalPeriodDays:
+      typeof row.pl_orbper === "number" ? row.pl_orbper : null,
+  };
+}
+
 export async function getPlanetBatch(
   cursor?: string,
 ): Promise<Batch<PlanetRecord>> {
-  const [rawYear, rawOffset] = (cursor ?? "").split(":");
-  let year = Math.min(
-    new Date().getUTCFullYear(),
-    Math.max(1992, Number(rawYear) || new Date().getUTCFullYear()),
-  );
+  const pageSize = 20;
+  const [rawMonth, rawOffset] = (cursor ?? "").split(":");
+  let month = /^\d{4}-\d{2}$/.test(rawMonth)
+    ? rawMonth
+    : releaseMonth();
   let offset = Math.max(0, Number(rawOffset) || 0);
+  const earliestMonth = "1995-01";
+  const items: PlanetRecord[] = [];
+  let nextCursor: string | null = null;
 
-  while (year >= 1992) {
-    const query = `SELECT pl_name, hostname, disc_year, disc_pubdate, discoverymethod, disc_refname, pl_rade, pl_bmasse, pl_eqt, sy_dist, pl_orbper FROM pscomppars WHERE disc_year = ${year} AND disc_pubdate IS NOT NULL ORDER BY disc_pubdate DESC, pl_name ASC`;
+  while (month >= earliestMonth && items.length < pageSize) {
+    const monthStart = `${month}-01`;
+    const nextMonth = shiftReleaseMonth(month, 1);
+    const monthEnd = `${nextMonth}-01`;
+    const query = `SELECT pl_name, hostname, disc_year, disc_pubdate, releasedate, discoverymethod, disc_refname, pl_rade, pl_bmasse, pl_eqt, sy_dist, pl_orbper FROM ps WHERE default_flag = 1 AND releasedate >= '${monthStart}' AND releasedate < '${monthEnd}' ORDER BY releasedate DESC, pl_name ASC`;
     const data = await fetchJson(
       `${EXOPLANET_API}?query=${encodeURIComponent(query)}&format=json`,
       60,
     );
     const rows = Array.isArray(data) ? data : [];
-    const records: PlanetRecord[] = rows
-      .map((row) => {
-        const discovery = parseDiscoveryReference(row.disc_refname);
-        return {
-          name: String(row.pl_name ?? "Unnamed planet"),
-          host: String(row.hostname ?? "Unknown host"),
-          discoveryYear: Number(row.disc_year),
-          discoveryDate: row.disc_pubdate
-            ? String(row.disc_pubdate).slice(0, 10)
-            : null,
-          discoveryMethod: row.discoverymethod
-            ? String(row.discoverymethod)
-            : null,
-          discoveryUrl: discovery.url,
-          discoveryLabel: discovery.label,
-          radiusEarth: typeof row.pl_rade === "number" ? row.pl_rade : null,
-          massEarth: typeof row.pl_bmasse === "number" ? row.pl_bmasse : null,
-          temperatureK: typeof row.pl_eqt === "number" ? row.pl_eqt : null,
-          distancePc: typeof row.sy_dist === "number" ? row.sy_dist : null,
-          orbitalPeriodDays:
-            typeof row.pl_orbper === "number" ? row.pl_orbper : null,
-        };
-      })
-      .sort((a, b) => {
-        const dateOrder = (b.discoveryDate ?? "").localeCompare(
-          a.discoveryDate ?? "",
-        );
-        return dateOrder || a.name.localeCompare(b.name);
-      });
+    const records = rows.map((row) =>
+      mapPlanetRow(row as Record<string, unknown>),
+    );
+    const page = records.slice(offset);
+    const remaining = pageSize - items.length;
+    items.push(...page.slice(0, remaining));
 
-    if (offset < records.length) {
-      const items = records.slice(offset, offset + 20);
-      const nextCursor =
-        offset + 20 < records.length
-          ? `${year}:${offset + 20}`
-          : year > 1992
-            ? `${year - 1}:0`
-            : null;
-      return { items, nextCursor };
+    if (page.length > remaining) {
+      nextCursor = `${month}:${offset + remaining}`;
+      break;
     }
 
-    year -= 1;
+    month = shiftReleaseMonth(month, -1);
     offset = 0;
+    nextCursor = month >= earliestMonth ? `${month}:0` : null;
   }
 
-  return { items: [], nextCursor: null };
+  return { items, nextCursor };
 }
 
 function mapImagePreview(

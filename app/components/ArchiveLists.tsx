@@ -161,7 +161,7 @@ export function PlanetArchive({
                 <p className="meta">Orbits {item.host}</p>
               </div>
               <p className="record-year">
-                {item.discoveryDate ?? item.discoveryYear}
+                {item.releaseDate ?? item.discoveryDate ?? item.discoveryYear}
               </p>
             </div>
             <dl className="data-grid">

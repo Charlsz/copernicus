@@ -1,5 +1,6 @@
 import ColorFlairButton from "../../../components/pixel-perfect/color-flair-button";
 import { ApodCalendar } from "../../components/ApodCalendar";
+import { ApodMedia } from "../../components/ApodMedia";
 import { PageShell } from "../../components/PageShell";
 import { getApod } from "../../lib/archive";
 
@@ -21,14 +22,11 @@ export default async function ApodPage({
       {apod ? (
         <article className="apod-detail">
           <div className="plate-frame apod-detail-media">
-            {apod.mediaType === "image" ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={apod.url} alt={apod.title} />
-            ) : apod.mediaType === "video" ? (
-              <iframe src={apod.url} title={apod.title} allowFullScreen />
-            ) : (
-              <p className="empty">This edition uses an unsupported media type.</p>
-            )}
+            <ApodMedia
+              mediaType={apod.mediaType}
+              title={apod.title}
+              url={apod.url}
+            />
           </div>
           <div className="detail-copy">
             <div className="detail-title-row">

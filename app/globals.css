@@ -443,7 +443,8 @@ html.dark svg.theme-icon-sun {
 }
 
 .plate-frame img,
-.plate-frame iframe {
+.plate-frame iframe,
+.plate-frame video {
   display: block;
   width: 100%;
   height: auto;
@@ -737,7 +738,8 @@ html.dark svg.theme-icon-sun {
 }
 
 .apod-detail-media img,
-.apod-detail-media iframe {
+.apod-detail-media iframe,
+.apod-detail-media video {
   aspect-ratio: auto;
   max-height: 75dvh;
   object-fit: contain;

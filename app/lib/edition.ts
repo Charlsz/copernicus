@@ -28,6 +28,7 @@ export type EditionPlanet = {
   name: string;
   host: string;
   year: number | null;
+  releaseDate: string | null;
   radiusEarth: number | null;
   distancePc: number | null;
   method: string | null;
@@ -148,6 +149,7 @@ async function loadPlanets(): Promise<EditionPlanet[]> {
     name: planet.name,
     host: planet.host,
     year: planet.discoveryYear,
+    releaseDate: planet.releaseDate,
     radiusEarth: planet.radiusEarth,
     distancePc: planet.distancePc,
     method: planet.discoveryMethod,

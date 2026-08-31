@@ -1,8 +1,9 @@
 ﻿import Link from "next/link";
+import { ApodMedia } from "../components/ApodMedia";
 import { FeedHeader } from "../components/FeedHeader";
 import { formatKm, getDailyEdition } from "../lib/edition";
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 function distanceLabel(km: number) {
   if (km >= 1_000_000) {
@@ -56,23 +57,12 @@ export default async function Home() {
         {edition.apod ? (
           <article className="apod-story">
             <div className="plate-frame">
-              {edition.apod.mediaType === "image" ? (
-                <Link
-                  className="plate-link"
-                  href={`/apod?date=${edition.apod.date}`}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={edition.apod.url} alt={edition.apod.title} />
-                </Link>
-              ) : edition.apod.mediaType === "video" ? (
-                <iframe
-                  src={edition.apod.url}
-                  title={edition.apod.title}
-                  allowFullScreen
-                />
-              ) : (
-                <p className="empty">Unsupported media for today&apos;s plate.</p>
-              )}
+              <ApodMedia
+                linkHref={`/apod?date=${edition.apod.date}`}
+                mediaType={edition.apod.mediaType}
+                title={edition.apod.title}
+                url={edition.apod.url}
+              />
             </div>
             <div className="story-copy">
               <h3>
@@ -189,7 +179,11 @@ export default async function Home() {
                     <p className="meta">
                       Orbits {planet.host}
                       {planet.method ? ` · Found by ${planet.method}` : ""}
-                      {planet.year ? ` · Announced ${planet.year}` : ""}
+                      {planet.releaseDate
+                        ? ` · Listed ${planet.releaseDate}`
+                        : planet.year
+                          ? ` · Announced ${planet.year}`
+                          : ""}
                     </p>
                   </div>
                   <p className="figure">
