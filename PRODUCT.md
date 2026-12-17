@@ -20,24 +20,24 @@ The product publishes evidence as an almanac-style edition instead of offering a
 
 ## Operating Context
 
-Readers open the site to today's issue. A left feature menu opens dedicated APOD, Near Earth, Exoplanets, Image Library, and Canvas pages; the Copernicus wordmark returns to the issue. The displayed date and 24-hour time follow the reader's device locale and time zone.
+Readers open the site to today's issue. A left feature menu opens dedicated Picture of the day, Earth, Mars, Near Earth, Exoplanets, and Image Library pages; the Copernicus wordmark returns to the issue. The displayed date and 24-hour time follow the reader's device locale and time zone.
 
 ## Capabilities and Constraints
 
-- Publish only from APOD, Near Earth Objects, NASA Image Library, and Exoplanet Archive.
+- Publish only from feeds that proved reliable and current; README.md lists them. A feed that fails leaves its section with a short notice and never blocks the page.
 - English only for the first edition.
 - Automatic daily front page; no separate marketing landing page.
 - Dedicated archive pages preserve the same publication shell and load large catalogs in small batches.
-- Current APOD data refreshes every minute, Near Earth and Exoplanet catalogs refresh about every minute so new NASA releases surface quickly, and globally sorted image indexes refresh every thirty minutes.
-- Route transitions keep the feature rail mounted and show skeleton placeholders until page data arrives.
+- Pages are prebuilt and refresh in the background every five to ten minutes. Each feed has its own cache, from ten minutes (new photographs) to six hours (asteroid passes).
+- Route transitions keep the feature rail mounted.
 - The Image Library continues loading as the reader scrolls and opens full details without leaving the archive.
-- A donation rail uses the shared Noru Labs Polar checkout link on wide screens.
+- A support link in the rail uses the shared Noru Labs Polar checkout.
 - Keep the Next.js web stack.
-- Interface stays minimal; motion is limited to the Near Earth orbit icon, APOD download hover, calendar reveal, and data-driven archive object illustrations, with reduced-motion fallbacks.
-- Near Earth and Exoplanet archive records include a shared-canvas Three.js illustration mapped from live NASA measurements.
+- Interface stays minimal; motion is limited to the Near Earth orbit icon, APOD download hover, and calendar reveal, with reduced-motion fallbacks.
+- Asteroid distances and planet sizes are drawn to scale in plain HTML and CSS from live NASA measurements.
 - Readers can switch between the paper-light and ink-dark themes from the issue header.
 - The current feature is emphasized in the navigation, and mobile navigation always includes a route home.
-- Canvas is a coming-soon creative workspace for composing with NASA imagery.
+- Canvas is a planned workspace for composing with NASA imagery. Its placeholder page exists but stays out of the navigation until it works.
 - Do not fabricate news copy, quotes, or scientific claims beyond what the feeds provide.
 
 ## Brand Commitments
@@ -50,9 +50,11 @@ Readers open the site to today's issue. A left feature menu opens dedicated APOD
 
 - Retained NASA and NASA-adjacent feeds proven in the endpoint audit.
 - APOD supplies the day's picture and caption.
-- NEO feed supplies near-Earth object counts and sample approaches.
+- EPIC, EONET and GIBS supply Earth photographs, active natural events and a daily map.
+- The Mars rovers supply raw frames, usually the same day.
+- JPL supplies close approaches and fireballs; NeoWs supplies hazard labels.
 - Exoplanet Archive supplies recent discoveries with measurable fields.
-- NASA Image Library supplies the five latest image briefs available from the current search result.
+- NASA Image Library supplies the latest photographs and a searchable archive.
 - No testimonials, traffic claims, or editorial staff claims exist and none should be fabricated.
 
 ## Product Principles
