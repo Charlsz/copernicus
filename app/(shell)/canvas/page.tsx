@@ -1,12 +1,14 @@
-import { PageShell } from "../../components/PageShell";
+import type { Metadata } from "next";
+import { PageHeader } from "../../components/PageHeader";
+import { Unavailable } from "../../components/Section";
+
+export const metadata: Metadata = { title: "Canvas", robots: { index: false } };
 
 export default function CanvasPage() {
   return (
-    <PageShell title="Canvas">
-      <section className="canvas-coming-soon">
-        <p>Coming soon</p>
-        <h2>Pick NASA pictures and let your imagination fly.</h2>
-      </section>
-    </PageShell>
+    <>
+      <PageHeader title="Canvas" />
+      <Unavailable>A place to compose with NASA pictures. It isn&apos;t ready yet.</Unavailable>
+    </>
   );
 }

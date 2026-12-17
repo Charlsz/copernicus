@@ -1,15 +1,12 @@
-﻿import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-inter",
-});
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 
 const description =
-  "Search, explore, and visualize NASA (and many more) datasets from a single interface";
+  "Today's astronomy picture, Earth from space, new photos from Mars, passing asteroids and newly listed planets, straight from NASA's live feeds.";
+
 const metadataBase = new URL(
   process.env.NEXT_PUBLIC_SITE_URL ??
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -19,19 +16,14 @@ const metadataBase = new URL(
 
 export const metadata: Metadata = {
   metadataBase,
-  title: "Copernicus - astronomy & astrophysics",
+  title: { default: "Copernicus: what's new from NASA today", template: "%s | Copernicus" },
   description,
+  manifest: "/manifest.json",
   authors: [{ name: "Noru Labs", url: "https://github.com/NoruLabs" }],
   icons: {
     icon: [
-      {
-        url: "/copernicus.png",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/copernicus_black.png",
-        media: "(prefers-color-scheme: dark)",
-      },
+      { url: "/copernicus.png", media: "(prefers-color-scheme: light)" },
+      { url: "/copernicus_black.png", media: "(prefers-color-scheme: dark)" },
     ],
   },
   openGraph: {
@@ -39,22 +31,12 @@ export const metadata: Metadata = {
     description,
     siteName: "Copernicus",
     type: "website",
-    images: [
-      {
-        url: "/copernicus.png",
-        width: 400,
-        height: 400,
-        alt: "Copernicus",
-      },
-    ],
+    images: [{ url: "/copernicus.png", width: 400, height: 400, alt: "Copernicus" }],
   },
-  twitter: {
-    card: "summary",
-    title: "Copernicus",
-    description,
-    images: ["/copernicus.png"],
-  },
+  twitter: { card: "summary", title: "Copernicus", description, images: ["/copernicus.png"] },
 };
+
+export const viewport: Viewport = { themeColor: "#FDFDFC" };
 
 const themeScript = `
   try {
@@ -65,19 +47,13 @@ const themeScript = `
   } catch {}
 `;
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#FDFDFC" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={`${inter.variable} antialiased`}>
+      <body className={inter.variable}>
         <a href="#main-content" className="skip-to-content">
           Skip to content
         </a>

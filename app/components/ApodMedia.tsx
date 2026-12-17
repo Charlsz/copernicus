@@ -1,50 +1,37 @@
-import Link from "next/link";
+import Image from "next/image";
+import type { Apod } from "../lib/types";
 
-function isDirectVideoFile(url: string) {
-  return /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(url);
+/** Originals can exceed 10 MB, so ask NASA's image host for a smaller one to optimize. */
+function sourceUrl(url: string) {
+  return url.includes("assets.science.nasa.gov/dynamicimage/")
+    ? `${url}?w=2000&h=4000&fit=clip`
+    : url;
 }
 
-export function ApodMedia({
-  url,
-  title,
-  mediaType,
-  linkHref,
-}: {
-  url: string;
-  title: string;
-  mediaType: "image" | "video" | "other";
-  linkHref?: string;
-}) {
-  if (mediaType === "image") {
-    const image = (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={url} alt={title} />
-    );
-    return linkHref ? (
-      <Link className="plate-link" href={linkHref}>
-        {image}
-      </Link>
-    ) : (
-      image
+/** Image, NASA-hosted video file, or embedded player, whichever the day has. */
+export function ApodMedia({ apod, sizes }: { apod: Apod; sizes: string }) {
+  const { image, videoUrl } = apod;
+  if (videoUrl && /\.(mp4|webm|ogg|mov)(\?|$)/i.test(videoUrl)) {
+    return <video aria-label={apod.title} controls playsInline poster={image?.url} preload="metadata" src={videoUrl} />;
+  }
+  if (videoUrl) {
+    return <iframe allowFullScreen loading="lazy" src={videoUrl} title={apod.title} />;
+  }
+  if (image) {
+    return (
+      <Image
+        alt={image.alt ?? apod.title}
+        height={image.height}
+        priority
+        sizes={sizes}
+        src={sourceUrl(image.url)}
+        width={image.width}
+      />
     );
   }
-
-  if (mediaType === "video") {
-    if (isDirectVideoFile(url)) {
-      return (
-        <video
-          aria-label={title}
-          className="apod-video"
-          controls
-          playsInline
-          preload="metadata"
-          src={url}
-        />
-      );
-    }
-
-    return <iframe src={url} title={title} allowFullScreen />;
-  }
-
-  return <p className="empty">This edition uses an unsupported media type.</p>;
+  return (
+    <p className="unavailable">
+      This entry is interactive. <a href={apod.pageUrl}>Open it at NASA</a>.
+    </p>
+  );
 }

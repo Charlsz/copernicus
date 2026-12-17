@@ -1,34 +1,26 @@
-import { PlanetArchive } from "../../components/ArchiveLists";
-import { PageShell } from "../../components/PageShell";
-import type { Batch, PlanetRecord } from "../../lib/archive";
-import { getPlanetBatch } from "../../lib/archive";
+import type { Metadata } from "next";
+import { PageHeader } from "../../components/PageHeader";
+import { PlanetArchive } from "../../components/Planets";
+import { Unavailable } from "../../components/Section";
+import { getPlanets } from "../../lib/nasa/exoplanets";
+import { settle } from "../../lib/nasa/request";
 
-export const revalidate = 60;
+export const revalidate = 600;
+export const metadata: Metadata = { title: "Exoplanets" };
 
-export default async function ExoplanetsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ planet?: string }>;
-}) {
-  const { planet } = await searchParams;
-  const initial = await getPlanetBatch().catch(
-    (): Batch<PlanetRecord> => ({ items: [], nextCursor: null }),
-  );
-  if (planet) {
-    initial.items.sort((a, b) =>
-      a.name === planet ? -1 : b.name === planet ? 1 : 0,
-    );
-  }
-
+export default async function ExoplanetsPage() {
+  const planets = await settle("Exoplanets", getPlanets());
   return (
-    <PageShell title="Exoplanets">
-      {initial.items.length > 0 ? (
-        <PlanetArchive initial={initial} selected={planet} />
+    <>
+      <PageHeader title="Exoplanets">
+        Planets around other stars, newest listing first. Discs share one scale: the small ring
+        inside each is Earth.
+      </PageHeader>
+      {planets?.items.length ? (
+        <PlanetArchive initial={planets} />
       ) : (
-        <p className="empty">
-          Exoplanet records could not be loaded. Try this page again shortly.
-        </p>
+        <Unavailable>The Exoplanet Archive isn&apos;t responding. Check back in a few minutes.</Unavailable>
       )}
-    </PageShell>
+    </>
   );
 }

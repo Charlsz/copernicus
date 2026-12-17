@@ -1,260 +1,146 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { ApodMedia } from "../components/ApodMedia";
-import { FeedHeader } from "../components/FeedHeader";
-import { formatKm, getDailyEdition } from "../lib/edition";
+import { ApproachRuler } from "../components/Approaches";
+import { EarthViewer } from "../components/EarthViewer";
+import { EventSummary } from "../components/Events";
+import { PhotoStrip } from "../components/Gallery";
+import { PageHeader } from "../components/PageHeader";
+import { PlanetLineup } from "../components/Planets";
+import { RoverFeature } from "../components/RoverFeature";
+import { Section, Unavailable } from "../components/Section";
+import { formatDate } from "../lib/format";
+import { getApod } from "../lib/nasa/apod";
+import { getEarthFrames, getNaturalEvents } from "../lib/nasa/earth";
+import { getPlanets } from "../lib/nasa/exoplanets";
+import { getRecentImages } from "../lib/nasa/images";
+import { getRoverHighlight } from "../lib/nasa/mars";
+import { getUpcomingApproaches } from "../lib/nasa/near-earth";
+import { settle } from "../lib/nasa/request";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
-function distanceLabel(km: number) {
-  if (km >= 1_000_000) {
-    return `${(km / 1_000_000).toFixed(1)} million km`;
-  }
-
-  return `${formatKm(km)} km`;
-}
-
-function moonDistanceLabel(km: number) {
-  const lunarDistances = km / 384_400;
-  return `${lunarDistances.toFixed(lunarDistances >= 10 ? 0 : 1)} times the average distance from Earth to the Moon`;
-}
-
-function planetMeasure(
-  radiusEarth: number | null,
-  distancePc: number | null,
-) {
-  const facts: string[] = [];
-
-  if (radiusEarth != null) {
-    facts.push(`${radiusEarth.toFixed(2)}× Earth's radius`);
-  }
-
-  if (distancePc != null) {
-    facts.push(`${Math.round(distancePc * 3.26156).toLocaleString()} light-years away`);
-  }
-
-  return facts.length > 0 ? facts.join(" · ") : "Measurements unavailable";
-}
+const LATEST_STACKS = 8;
 
 export default async function Home() {
-  const edition = await getDailyEdition();
+  const [apod, frames, events, approaches, perseverance, curiosity, planets, images] =
+    await Promise.all([
+      getApod(),
+      settle("EPIC", getEarthFrames()),
+      settle("EONET", getNaturalEvents()),
+      settle("Close approaches", getUpcomingApproaches()),
+      settle("Perseverance", getRoverHighlight("perseverance")),
+      settle("Curiosity", getRoverHighlight("curiosity")),
+      settle("Exoplanets", getPlanets()),
+      settle("Images", getRecentImages()),
+    ]);
+
+  const passing = approaches?.items.filter(({ time }) => new Date(time) > new Date()).slice(0, 6);
+  const measured = planets?.items.filter((planet) => planet.radiusEarth != null).slice(0, 6);
+  const titles = [...new Set(images?.items.map((image) => image.title))].slice(0, LATEST_STACKS);
+  const latestImages = images?.items.filter((image) => titles.includes(image.title));
 
   return (
     <>
-      <FeedHeader title={"What's new today"} />
+      <PageHeader title="What's new today" />
 
-      <section className="feature-section apod-section">
-        <div className="feature-heading">
+      {apod ? (
+        <article className="lead" data-portrait={(apod.image && apod.image.height > apod.image.width) || undefined}>
+          <div className="lead-media">
+            {apod.videoUrl ? (
+              <ApodMedia apod={apod} sizes="(max-width: 64rem) 100vw, 46rem" />
+            ) : (
+              <Link aria-label={apod.title} href="/apod">
+                <ApodMedia apod={apod} sizes="(max-width: 64rem) 100vw, 46rem" />
+              </Link>
+            )}
+          </div>
+          <div className="lead-copy">
+            <p>Astronomy picture of the day, {formatDate(apod.date, "long")}</p>
+            <h2>
+              <Link href="/apod">{apod.title}</Link>
+            </h2>
+            <p className="lead-text">{apod.explanation}</p>
+            <p className="lead-credit">
+              <Link href="/apod">Read the full explanation</Link>
+              {apod.credit ? <span>Credit: {apod.credit}</span> : null}
+            </p>
+          </div>
+        </article>
+      ) : (
+        <Unavailable>
+          NASA&apos;s picture of the day isn&apos;t responding. This page checks again every few
+          minutes.
+        </Unavailable>
+      )}
+
+      <section className="earth-band">
+        <div className="earth-band-copy">
           <h2>
-            <Link
-              href={`/apod?date=${edition.apod?.date ?? edition.editionDate}`}
-            >
-              Astronomy picture of the day
-            </Link>
+            <Link href="/earth">Earth, from a million miles away</Link>
           </h2>
-          <p>NASA APOD</p>
-        </div>
-
-        {edition.apod ? (
-          <article className="apod-story">
-            <div className="plate-frame">
-              <ApodMedia
-                linkHref={`/apod?date=${edition.apod.date}`}
-                mediaType={edition.apod.mediaType}
-                title={edition.apod.title}
-                url={edition.apod.url}
-              />
-            </div>
-            <div className="story-copy">
-              <h3>
-                <Link href={`/apod?date=${edition.apod.date}`}>
-                  {edition.apod.title}
-                </Link>
-              </h3>
-              <p className="meta">
-                {edition.apod.date}
-                {edition.apod.copyright
-                  ? ` · Credit: ${edition.apod.copyright}`
-                  : ""}
-              </p>
-              <p className="explanation">{edition.apod.explanation}</p>
-            </div>
-          </article>
-        ) : (
-          <p className="empty">
-            Today&apos;s astronomy picture could not be loaded.
+          <p>
+            The EPIC camera sits between us and the Sun, so it always sees the daylight side.
           </p>
-        )}
-      </section>
-
-      <section className="feature-section">
-        <div className="feature-heading">
-          <h2>
-            <Link href="/near-earth">Near Earth today</Link>
-          </h2>
-          <p>NASA NEO</p>
+          {events?.length ? (
+            <>
+              <h3>Active natural events</h3>
+              <EventSummary events={events} />
+            </>
+          ) : null}
         </div>
-
-        {edition.neo ? (
-          <div className="facts-list">
-            <Link className="row-link" href="/near-earth">
-              <article className="fact-row">
-                <p className="fact-value">{edition.neo.count}</p>
-                <div>
-                  <h3>Objects making a close approach</h3>
-                  <p>
-                    NASA lists these asteroids and comets near Earth for{" "}
-                    {new Intl.DateTimeFormat("en", {
-                      dateStyle: "long",
-                      timeZone: "UTC",
-                    }).format(new Date(`${edition.editionDate}T12:00:00Z`))}
-                    .
-                  </p>
-                </div>
-              </article>
-            </Link>
-
-            <Link className="row-link" href="/near-earth">
-              <article className="fact-row">
-                <p className="fact-value">{edition.neo.hazardous}</p>
-                <div>
-                  <h3>Potentially hazardous objects flagged</h3>
-                  <p>
-                    A flag means an object is large enough and passes close
-                    enough to receive extra attention. It does not mean an
-                    impact is expected.
-                  </p>
-                </div>
-              </article>
-            </Link>
-
-            <Link
-              className="row-link"
-              href={
-                edition.neo.closest
-                  ? `/near-earth?object=${encodeURIComponent(edition.neo.closest.id)}`
-                  : "/near-earth"
-              }
-            >
-              <article className="fact-row">
-                <p className="fact-value fact-distance">
-                  {edition.neo.closest
-                    ? distanceLabel(edition.neo.closest.distanceKm)
-                    : "Not available"}
-                </p>
-                <div>
-                  <h3>Closest listed approach</h3>
-                  <p>
-                    {edition.neo.closest
-                      ? `${edition.neo.closest.name} passes at about ${moonDistanceLabel(edition.neo.closest.distanceKm)}, moving ${edition.neo.closest.velocityKms.toFixed(1)} km each second.`
-                      : "No close-approach details are available today."}
-                  </p>
-                </div>
-              </article>
-            </Link>
-          </div>
+        {frames?.length ? (
+          <EarthViewer frames={frames} />
         ) : (
-          <p className="empty">Near-Earth object data is unavailable.</p>
+          <Unavailable>The Earth camera isn&apos;t responding right now.</Unavailable>
         )}
       </section>
 
-      <section className="feature-section">
-        <div className="feature-heading">
-          <h2>
-            <Link href="/exoplanets">Five recent discoveries</Link>
-          </h2>
-          <p>NASA Exoplanet Archive</p>
+      <Section
+        href="/near-earth"
+        note="The next asteroids to come within 20 times the Moon's distance, drawn to scale. Bigger dots are bigger rocks."
+        title="Passing by next"
+      >
+        {passing?.length ? (
+          <ApproachRuler items={passing} />
+        ) : (
+          <Unavailable>JPL&apos;s close-approach list isn&apos;t responding right now.</Unavailable>
+        )}
+      </Section>
+
+      <Section
+        href="/mars"
+        note="Raw frames from the two rovers, as they arrive on Earth."
+        title="On Mars"
+      >
+        <div className="rover-pair">
+          <RoverFeature photo={perseverance} rover="perseverance" />
+          <RoverFeature photo={curiosity} rover="curiosity" />
         </div>
+      </Section>
 
-        {edition.planets.length > 0 ? (
-          <div className="planet-list">
-            {edition.planets.map((planet) => (
-              <Link
-                className="row-link"
-                href={`/exoplanets?planet=${encodeURIComponent(planet.name)}`}
-                key={`${planet.name}-${planet.host}`}
-              >
-                <article className="planet-row">
-                  <div>
-                    <h3>{planet.name}</h3>
-                    <p className="meta">
-                      Orbits {planet.host}
-                      {planet.method ? ` · Found by ${planet.method}` : ""}
-                      {planet.releaseDate
-                        ? ` · Listed ${planet.releaseDate}`
-                        : planet.year
-                          ? ` · Announced ${planet.year}`
-                          : ""}
-                    </p>
-                  </div>
-                  <p className="figure">
-                    {planetMeasure(planet.radiusEarth, planet.distancePc)}
-                  </p>
-                </article>
-              </Link>
-            ))}
-          </div>
+      <Section
+        href="/exoplanets"
+        note="The latest worlds added to NASA's Exoplanet Archive whose size has been measured, drawn to one scale."
+        title="New planets"
+      >
+        {measured?.length ? (
+          <PlanetLineup planets={measured} />
         ) : (
-          <p className="empty">No exoplanet rows available for this edition.</p>
+          <Unavailable>The Exoplanet Archive isn&apos;t responding right now.</Unavailable>
         )}
-      </section>
+      </Section>
 
-      <section className="feature-section">
-        <div className="feature-heading">
-          <h2>
-            <Link href="/image-library">Five latest image briefs</Link>
-          </h2>
-          <p>NASA Image Library</p>
-        </div>
-
-        {edition.images.length > 0 ? (
-          <div className="image-list">
-            {edition.images.map((image) => (
-              <Link
-                className="row-link"
-                href={`/image-library?item=${encodeURIComponent(image.id)}`}
-                key={image.id}
-              >
-                <article className="image-row">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    className="thumb"
-                    src={image.thumbnailUrl}
-                    alt={image.title}
-                  />
-                  <div>
-                    <h3>{image.title}</h3>
-                    <p className="meta">
-                      {image.date
-                        ? new Intl.DateTimeFormat("en", {
-                            dateStyle: "medium",
-                          }).format(new Date(image.date))
-                        : "Date unavailable"}
-                    </p>
-                  </div>
-                </article>
-              </Link>
-            ))}
-          </div>
+      <Section
+        href="/image-library"
+        note="Just added to NASA's public photo library."
+        title="Latest photographs"
+      >
+        {latestImages?.length ? (
+          <PhotoStrip grouped photos={latestImages} />
         ) : (
-          <p className="empty">No image briefs available for this edition.</p>
+          <Unavailable>The image library isn&apos;t responding right now.</Unavailable>
         )}
-      </section>
-
-      {edition.errors.length > 0 ? (
-        <aside className="errors" aria-label="Data issues">
-          <h2>Data notes</h2>
-          <ul>
-            {edition.errors.map((error) => (
-              <li key={error}>{error}</li>
-            ))}
-          </ul>
-        </aside>
-      ) : null}
-
-      <footer className="colophon">
-        Data from NASA APOD, Near Earth Object Web Service, Exoplanet Archive,
-        and Image Library.
-      </footer>
+      </Section>
     </>
   );
 }

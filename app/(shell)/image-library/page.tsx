@@ -1,38 +1,21 @@
-import { ImageArchive } from "../../components/ArchiveLists";
-import { PageShell } from "../../components/PageShell";
-import type { Batch, ImageRecord } from "../../lib/archive";
-import { getImageBatch, getImageById } from "../../lib/archive";
+import type { Metadata } from "next";
+import { ImageLibrary } from "../../components/ImageLibrary";
+import { PageHeader } from "../../components/PageHeader";
+import { getRecentImages } from "../../lib/nasa/images";
+import { isoDate, settle } from "../../lib/nasa/request";
 
-export const revalidate = 300;
+export const revalidate = 600;
+export const metadata: Metadata = { title: "Image Library" };
 
-export default async function ImageLibraryPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ item?: string }>;
-}) {
-  const { item } = await searchParams;
-  const [initial, selectedImage] = await Promise.all([
-    getImageBatch().catch(
-      (): Batch<ImageRecord> => ({ items: [], nextCursor: null }),
-    ),
-    item ? getImageById(item).catch(() => null) : Promise.resolve(null),
-  ]);
-  if (
-    selectedImage &&
-    !initial.items.some((image) => image.id === selectedImage.id)
-  ) {
-    initial.items.unshift(selectedImage);
-  }
-
+export default async function ImageLibraryPage() {
+  const recent = await settle("Images", getRecentImages());
   return (
-    <PageShell title="Image Library">
-      {initial.items.length > 0 ? (
-        <ImageArchive initial={initial} selected={item} />
-      ) : (
-        <p className="empty">
-          NASA images could not be loaded. Try this page again shortly.
-        </p>
-      )}
-    </PageShell>
+    <>
+      <PageHeader title="Image Library">
+        NASA&apos;s public photographs back to 1958, newest first.
+      </PageHeader>
+      {/* If the newest list fails, the gallery starts from this year's archive instead. */}
+      <ImageLibrary initial={recent ?? { items: [], nextCursor: isoDate(new Date()).slice(0, 4) }} />
+    </>
   );
 }

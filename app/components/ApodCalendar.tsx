@@ -1,9 +1,15 @@
 "use client";
 
 import { CalendarDays } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import * as React from "react";
-import { Calendar } from "../../components/ui/calendar";
+
+// The date picker is most of this page's JavaScript, so fetch it on first open.
+const Calendar = dynamic(
+  () => import("../../components/ui/calendar").then((module) => module.Calendar),
+  { ssr: false, loading: () => <p className="calendar-loading">Loading calendar…</p> },
+);
 
 function asDate(value: string) {
   return new Date(`${value}T12:00:00`);
@@ -26,6 +32,7 @@ export function ApodCalendar({
   const router = useRouter();
   const [date, setDate] = React.useState<Date | undefined>(asDate(selected));
   const [open, setOpen] = React.useState(false);
+  const [loaded, setLoaded] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -48,23 +55,26 @@ export function ApodCalendar({
       <button
         aria-expanded={open}
         aria-haspopup="dialog"
-        aria-label="Choose APOD date"
-        className="square-icon-button"
-        onClick={() => setOpen((value) => !value)}
-        title="Choose APOD date"
+        aria-label="Choose a date"
+        className="icon-button"
+        onClick={() => {
+          setLoaded(true);
+          setOpen((value) => !value);
+        }}
+        title="Choose a date"
         type="button"
       >
         <CalendarDays aria-hidden="true" />
       </button>
       <div
-        aria-label="Choose APOD date"
+        aria-label="Choose a date"
         className="apod-calendar-popover"
         data-open={open}
         role="dialog"
       >
+        {loaded ? (
         <Calendar
           captionLayout="dropdown"
-          className="rounded-lg border"
           disabled={{ before: asDate("1995-06-16"), after: asDate(today) }}
           endMonth={asDate(today)}
           mode="single"
@@ -77,6 +87,7 @@ export function ApodCalendar({
           selected={date}
           startMonth={asDate("1995-06-16")}
         />
+        ) : null}
       </div>
     </div>
   );

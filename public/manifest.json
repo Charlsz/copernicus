@@ -1,7 +1,7 @@
 {
   "name": "Copernicus",
   "short_name": "Copernicus",
-  "description": "Search, explore, and visualize NASA (and many more) datasets from a single interface",
+  "description": "What's new from NASA today: astronomy pictures, Earth, Mars, asteroids and new planets.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FDFDFC",
@@ -21,5 +21,9 @@
       "purpose": "any"
     }
   ],
-  "categories": ["education", "news", "science"]
+  "categories": [
+    "education",
+    "news",
+    "science"
+  ]
 }

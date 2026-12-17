@@ -1,78 +1,74 @@
-import ColorFlairButton from "../../../components/pixel-perfect/color-flair-button";
+import { ChevronLeft, ChevronRight, Download } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
 import { ApodCalendar } from "../../components/ApodCalendar";
 import { ApodMedia } from "../../components/ApodMedia";
-import { PageShell } from "../../components/PageShell";
-import { getApod } from "../../lib/archive";
+import { FlairButton } from "../../components/FlairButton";
+import { PageHeader } from "../../components/PageHeader";
+import { Unavailable } from "../../components/Section";
+import { formatDate } from "../../lib/format";
+import { APOD_FIRST_DATE, getApod, isApodDate, latestApodDate } from "../../lib/nasa/apod";
+import { shiftDate } from "../../lib/nasa/request";
 
-export const revalidate = 60;
+export const metadata: Metadata = { title: "Picture of the day" };
 
 export default async function ApodPage({
   searchParams,
 }: {
-  searchParams: Promise<{ date?: string }>;
+  searchParams: Promise<{ date?: string | string[] }>;
 }) {
   const { date } = await searchParams;
-  const today = new Date().toISOString().slice(0, 10);
-  const requestedDate =
-    date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
-  const apod = await getApod(requestedDate).catch(() => null);
+  const requested = typeof date === "string" && isApodDate(date) ? date : undefined;
+  const apod = await getApod(requested);
+  const today = latestApodDate();
+  const shown = apod?.date ?? requested ?? today;
+  const previous = shiftDate(shown, -1);
+  const next = shiftDate(shown, 1);
 
   return (
-    <PageShell title="Astronomy picture of the day">
+    <>
+      <PageHeader title="Astronomy picture of the day" />
+      <nav aria-label="Other days" className="day-nav">
+        {previous >= APOD_FIRST_DATE ? (
+          <Link aria-label={`Previous day, ${formatDate(previous)}`} className="icon-button" href={`/apod?date=${previous}`}>
+            <ChevronLeft aria-hidden="true" />
+          </Link>
+        ) : null}
+        {/* Without a date this is the newest entry, so there is no next day yet. */}
+        {requested && next <= today ? (
+          <Link aria-label={`Next day, ${formatDate(next)}`} className="icon-button" href={`/apod?date=${next}`}>
+            <ChevronRight aria-hidden="true" />
+          </Link>
+        ) : null}
+        <time dateTime={shown}>{formatDate(shown, "long")}</time>
+        <ApodCalendar key={shown} selected={shown} today={today} />
+        {apod?.downloadUrl ? (
+          <FlairButton href={`/api/apod-download?date=${apod.date}`} label={`Download ${apod.title}`}>
+            <Download aria-hidden="true" />
+          </FlairButton>
+        ) : null}
+      </nav>
       {apod ? (
         <article className="apod-detail">
-          <div className="plate-frame apod-detail-media">
-            <ApodMedia
-              mediaType={apod.mediaType}
-              title={apod.title}
-              url={apod.url}
-            />
+          <div className="apod-detail-media">
+            <ApodMedia apod={apod} sizes="(max-width: 48rem) 100vw, 76rem" />
           </div>
-          <div className="detail-copy">
-            <div className="detail-title-row">
-              <div>
-                <h2>{apod.title}</h2>
-                <p className="meta">
-                  {apod.date}
-                  {apod.copyright ? ` · Credit: ${apod.copyright}` : ""}
-                </p>
-              </div>
-              <div className="detail-actions">
-                <ApodCalendar
-                  key={apod.date}
-                  selected={apod.date}
-                  today={today}
-                />
-                {apod.mediaType === "image" ? (
-                  <ColorFlairButton
-                    className="icon-button"
-                    href={`/api/archive/apod-download?date=${apod.date}`}
-                    label={`Download ${apod.title}`}
-                  >
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                      <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 20h16" />
-                    </svg>
-                  </ColorFlairButton>
-                ) : null}
-              </div>
+          <div className="apod-detail-copy">
+            <h2>{apod.title}</h2>
+            <div>
+              <p>{apod.explanation}</p>
+              <p className="lead-credit">
+                {apod.credit ? <span>Credit: {apod.credit}</span> : null}
+                <a href={apod.pageUrl}>View at NASA</a>
+              </p>
             </div>
-            <p className="detail-explanation">{apod.explanation}</p>
           </div>
         </article>
       ) : (
-        <div className="empty-apod">
-          <p className="empty">
-            That APOD edition could not be loaded. Choose another date and try
-            again.
-          </p>
-          <ApodCalendar
-            selected={
-              requestedDate && requestedDate <= today ? requestedDate : today
-            }
-            today={today}
-          />
-        </div>
+        <Unavailable>
+          There is no picture available for this day yet. Choose another date above.
+        </Unavailable>
       )}
-    </PageShell>
+    </>
   );
 }
